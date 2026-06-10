@@ -1,25 +1,24 @@
-# OCPP Client Server Communication Demo
+# OCPP Client Server Communication
 
-This demo is for showing client-server communication using OCPP over WebSocket.
+This project shows client-server communication using OCPP over WebSocket.
 
 ## Roles
 
 - Backend / CSMS: represented by `RPCServer`.
 - IoT Charger: represented by `RPCClient`.
+- OCPP Output Centre: shows decoded protocol flow and raw OCPP-J frames.
 
-In real EV charging systems, the charging station connects to the central backend through a WebSocket URL. After the connection is open, both sides exchange OCPP request/response messages.
+In EV charging systems, the charging station connects to the central backend through a WebSocket URL. After the connection is open, both sides exchange OCPP request/response messages.
 
-## Run Automatically
+## Setup
 
-Use this when presenting the full flow quickly:
+Install Node.js 18+ or 20+, then run:
 
 ```sh
-npm run demo:scripted
+npm install
 ```
 
 ## Run In Three Separate Terminals
-
-This is the clearest way to show client-server communication.
 
 On Windows, double-click:
 
@@ -36,19 +35,19 @@ It opens:
 You can also start them manually:
 
 ```sh
-npm run demo:monitor
+npm run monitor
 ```
 
 In another terminal:
 
 ```sh
-npm run demo:server
+npm run server
 ```
 
 In a third terminal:
 
 ```sh
-npm run demo:client
+npm run client
 ```
 
 Type commands only in the charger client terminal.
@@ -57,14 +56,14 @@ Type commands only in the charger client terminal.
 - CSMS server terminal: clean backend-side events and session state.
 - OCPP Output Centre terminal: detailed decoded protocol timeline with raw OCPP-J frames.
 
-Suggested three-terminal flow:
+Suggested flow:
 
 ```text
 connect
 boot
 boot-invalid
 heartbeat
-authorize DEMO_USER
+authorize TEST_USER
 status Preparing
 meter 1.25
 meter 2.1
@@ -72,16 +71,16 @@ disconnect
 exit
 ```
 
-What happens:
+## What Happens
 
 - `connect` opens the WebSocket session from charger to CSMS.
 - `boot` sends a valid `BootNotification`.
-- `boot-invalid` demonstrates an OCPP `CALLERROR`.
+- `boot-invalid` shows an OCPP `CALLERROR`.
 - `status Preparing` causes the server to send `RemoteStartTransaction`.
-- `meter 2.1` crosses the demo threshold and causes the server to send `RemoteStopTransaction`.
+- `meter 2.1` crosses the threshold and causes the server to send `RemoteStopTransaction`.
 - The server terminal shows the backend side of the communication.
 - The client terminal shows charger-side input and responses.
-- The Output Centre shows the real protocol frames:
+- The Output Centre shows real protocol frames:
 
 ```text
 CALL CHARGER -> CSMS BootNotification
@@ -94,54 +93,21 @@ CALLERROR CSMS -> CHARGER FormationViolation
 [4,"message-id","FormationViolation","...",{...}]
 ```
 
-It demonstrates:
+## Automated Run
 
-1. Backend starts a WebSocket OCPP server.
-2. Unauthorized charger `BAD_CHARGER` is rejected during the handshake.
-3. Authorized charger `CHARGER_001` connects.
-4. Charger sends `BootNotification`.
-5. Charger sends an invalid `BootNotification` and receives an OCPP `CALLERROR`.
-6. Charger sends `Heartbeat`.
-7. Charger sends `StatusNotification`.
-8. Backend sends `RemoteStartTransaction`.
-9. Charger sends `StartTransaction`.
-10. Charger sends live `MeterValues`.
-11. Backend sends a power cutoff command.
-12. Backend sends `RemoteStopTransaction`.
-13. Charger sends `StopTransaction`.
-14. The demo simulates a network drop and reconnects the charger.
-
-## Run Interactively
-
-Use this when you want one terminal to run the older combined demo:
+Use this when presenting the full flow quickly in one terminal:
 
 ```sh
-npm run demo:cli
+npm run scripted
 ```
 
-Suggested command sequence:
+## Combined Interactive Run
 
-```text
-bad-auth
-connect
-boot
-boot-invalid
-heartbeat
-status Preparing
-start
-meter 1.5
-meter-auto
-meter-auto-stop
-kill
-stop
-reconnect
-disconnect
-exit
+Use this when you want one terminal to run both sides:
+
+```sh
+npm run combined
 ```
-
-## What To Explain
-
-The demo uses real WebSocket RPC communication from the `ocpp-rpc` library. The message names are OCPP 1.6-style method names.
 
 ## Technical Points To Highlight
 
@@ -187,14 +153,14 @@ new RPCClient({
 
 ### 3. Handshake Authentication
 
-The server checks the charger identity before accepting the WebSocket session. The scripted demo rejects `BAD_CHARGER` and accepts `CHARGER_001`.
+The server checks the charger identity before accepting the WebSocket session. `BAD_CHARGER` is rejected and `CHARGER_001` is accepted.
 
 ### 4. Bidirectional RPC
 
 OCPP is bidirectional:
 
-- Charger calls backend: `BootNotification`, `Heartbeat`, `StatusNotification`, `StartTransaction`, `MeterValues`, `StopTransaction`.
-- Backend calls charger: `RemoteStartTransaction`, `RemoteStopTransaction`, `KillPower`.
+- Charger calls backend: `BootNotification`, `Heartbeat`, `Authorize`, `StatusNotification`, `StartTransaction`, `MeterValues`, `StopTransaction`.
+- Backend calls charger: `RemoteStartTransaction`, `RemoteStopTransaction`.
 
 ### 5. Validation And Errors
 
@@ -202,26 +168,16 @@ The `boot-invalid` command sends an incomplete `BootNotification`. The backend r
 
 ### 6. Live Telemetry
 
-The `meter-auto` command periodically sends `MeterValues` to simulate live energy delivery from the charger.
+`MeterValues` simulates live energy delivery from the charger.
 
-### 7. Network Behavior
+## Environment
 
-The `reconnect` command simulates a dropped charger connection and then opens a new WebSocket session.
-
-- `BootNotification`: charger tells backend it is online.
-- `Heartbeat`: charger checks in with backend.
-- `StatusNotification`: charger reports connector state.
-- `RemoteStartTransaction`: backend asks charger to start charging.
-- `StartTransaction`: charger confirms a charging session started.
-- `MeterValues`: charger reports energy usage.
-- `RemoteStopTransaction`: backend asks charger to stop.
-- `StopTransaction`: charger confirms the session ended.
-
-The CLI logs show message direction:
+Optional variables:
 
 ```text
-[CHARGER -> CSMS] BootNotification
-[CSMS -> CHARGER] RemoteStartTransaction
+OCPP_PORT=3000
+OCPP_URL=ws://127.0.0.1:3000
+CHARGER_ID=CHARGER_001
+OCPP_MONITOR=1
+OCPP_MONITOR_PORT=41234
 ```
-
-This proves client-server communication using OCPP-style messages over WebSocket.

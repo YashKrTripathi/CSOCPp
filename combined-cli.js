@@ -1,8 +1,8 @@
 const readline = require('readline');
-const { RPCServer, RPCClient, createRPCError } = require('../');
+const { RPCServer, RPCClient, createRPCError } = require('./ocpp-lib');
 
 const HOST = '127.0.0.1';
-const PORT = Number(process.env.DEMO_PORT || 3000);
+const PORT = Number(process.env.OCPP_PORT || 3000);
 const CHARGER_ID = 'CHARGER_001';
 const PROTOCOL = 'ocpp1.6';
 
@@ -26,7 +26,7 @@ function logRaw(side, event) {
 }
 
 function prompt() {
-    process.stdout.write('\nocpp-demo> ');
+    process.stdout.write('\nocpp> ');
 }
 
 function now() {
@@ -152,7 +152,7 @@ async function connectCharger() {
         log('CSMS -> CHARGER', 'RemoteStartTransaction', params);
         setImmediate(async () => {
             try {
-                await sendStartTransaction(params.idTag || 'DEMO_USER');
+                await sendStartTransaction(params.idTag || 'TEST_USER');
             } catch (err) {
                 log('CHARGER', `Could not send StartTransaction: ${err.message}`);
             }
@@ -273,7 +273,7 @@ async function requestRemoteStart() {
     ensureBackendHasCharger();
     const response = await connectedCharger.call('RemoteStartTransaction', {
         connectorId: 1,
-        idTag: 'DEMO_USER',
+        idTag: 'TEST_USER',
     });
     log('CHARGER -> CSMS', 'RemoteStartTransaction.conf', response);
 }
@@ -388,7 +388,7 @@ Commands:
   reconnect           Simulate a connection drop, then reconnect
   disconnect          Disconnect charger
   help                Show this help
-  exit                Stop demo
+  exit                Stop application
 `);
 }
 
@@ -485,7 +485,7 @@ async function runScriptedDemo() {
     ];
 
     for (const step of steps) {
-        console.log(`\nocpp-demo> ${step}`);
+        console.log(`\nocpp> ${step}`);
         if (step === 'meter-auto-scripted') {
             await runAutoMeterTicks(2);
         } else {

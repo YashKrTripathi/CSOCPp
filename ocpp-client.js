@@ -1,6 +1,6 @@
 const readline = require('readline');
-const { RPCClient } = require('../');
-const { CHARGER_ID, DEFAULT_URL, PROTOCOL, emitLog, emitRawFrame, log, now } = require('./ocpp-demo-common');
+const { RPCClient } = require('./ocpp-lib');
+const { CHARGER_ID, DEFAULT_URL, PROTOCOL, emitLog, emitRawFrame, log, now } = require('./ocpp-common');
 
 let client;
 let activeTransactionId = null;
@@ -40,7 +40,7 @@ async function connect() {
         emitLog('client', 'CSMS -> CHARGER', 'RemoteStartTransaction', params);
         setImmediate(async () => {
             try {
-                await startTransaction(params.idTag || 'DEMO_USER');
+                await startTransaction(params.idTag || 'TEST_USER');
             } catch (err) {
                 log('CLIENT', `StartTransaction failed: ${err.message}`);
             }
@@ -94,7 +94,7 @@ async function heartbeat() {
     emitLog('client', 'CSMS -> CHARGER', 'Heartbeat.conf', response);
 }
 
-async function authorize(idTag = 'DEMO_USER') {
+async function authorize(idTag = 'TEST_USER') {
     ensureConnected();
     const response = await client.call('Authorize', { idTag });
     log('CSMS -> CHARGER', `Authorize.conf ${response.idTagInfo.status}`);
@@ -113,7 +113,7 @@ async function status(value = 'Available') {
     emitLog('client', 'CSMS -> CHARGER', 'StatusNotification.conf', response);
 }
 
-async function startTransaction(idTag = 'DEMO_USER') {
+async function startTransaction(idTag = 'TEST_USER') {
     ensureConnected();
     const response = await client.call('StartTransaction', {
         connectorId: 1,
@@ -249,7 +249,7 @@ async function handleCommand(input) {
             await heartbeat();
             break;
         case 'authorize':
-            await authorize(args[0] || 'DEMO_USER');
+            await authorize(args[0] || 'TEST_USER');
             break;
         case 'status':
             await status(args.join(' ') || 'Available');
@@ -287,7 +287,7 @@ async function runScripted() {
         'boot',
         'boot-invalid',
         'heartbeat',
-        'authorize DEMO_USER',
+        'authorize TEST_USER',
         'status Preparing',
         'meter 1.25',
         'meter 2.1',

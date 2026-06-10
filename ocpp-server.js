@@ -1,5 +1,5 @@
-const { RPCServer, createRPCError } = require('../');
-const { CHARGER_ID, HOST, PORT, PROTOCOL, emitLog, emitRawFrame, log, now } = require('./ocpp-demo-common');
+const { RPCServer, createRPCError } = require('./ocpp-lib');
+const { CHARGER_ID, HOST, PORT, PROTOCOL, emitLog, emitRawFrame, log, now } = require('./ocpp-common');
 
 let server;
 let activeClient = null;
@@ -141,7 +141,7 @@ async function requestRemoteStart(client) {
 
     const response = await client.call('RemoteStartTransaction', {
         connectorId: 1,
-        idTag: 'DEMO_USER',
+        idTag: 'TEST_USER',
     });
     log('CSMS -> CHARGER', 'RemoteStartTransaction sent');
     emitLog('server', 'CHARGER -> CSMS', 'RemoteStartTransaction.conf', response);

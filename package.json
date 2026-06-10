@@ -1,0 +1,19 @@
+{
+  "name": "ocpp-communication",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Three-terminal OCPP client-server communication project.",
+  "scripts": {
+    "monitor": "node ocpp-monitor.js",
+    "server": "node ocpp-server.js",
+    "client": "node ocpp-client.js",
+    "combined": "node combined-cli.js",
+    "scripted": "node combined-cli.js --scripted"
+  },
+  "dependencies": {
+    "ocpp-rpc": "^2.2.1"
+  },
+  "engines": {
+    "node": ">=17.3.0"
+  }
+}

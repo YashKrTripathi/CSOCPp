@@ -1,5 +1,5 @@
 const dgram = require('dgram');
-const { HOST, MONITOR_PORT } = require('./ocpp-demo-common');
+const { HOST, MONITOR_PORT } = require('./ocpp-common');
 
 const server = dgram.createSocket('udp4');
 

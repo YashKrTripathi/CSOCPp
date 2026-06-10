@@ -1,8 +1,8 @@
 const dgram = require('dgram');
 
 const HOST = '127.0.0.1';
-const PORT = Number(process.env.DEMO_PORT || 3000);
-const DEFAULT_URL = process.env.DEMO_URL || `ws://${HOST}:${PORT}`;
+const PORT = Number(process.env.OCPP_PORT || 3000);
+const DEFAULT_URL = process.env.OCPP_URL || `ws://${HOST}:${PORT}`;
 const CHARGER_ID = process.env.CHARGER_ID || 'CHARGER_001';
 const PROTOCOL = 'ocpp1.6';
 const MONITOR_HOST = process.env.OCPP_MONITOR_HOST || HOST;
